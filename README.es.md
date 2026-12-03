@@ -120,4 +120,4 @@ colas, modo anónimo y `bom_dia.py` sin Ollama.
 
 ## Licencia
 
-MIT. Contenido abierto de [ARCKHÉ AI](https://ARCKHÉ AI).
+MIT. Contenido abierto de [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-ai/).

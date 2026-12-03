@@ -114,4 +114,4 @@ queues, anonymous mode, and `bom_dia.py` without Ollama.
 
 ## License
 
-MIT. Open content from [ARCKHÉ AI](https://ARCKHÉ AI).
+MIT. Open content from [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-ai/).
