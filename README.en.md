@@ -1,6 +1,6 @@
 # jarvis-painel — your Jarvis dashboard
 
-[![jarvis-painel](guia/assets/capa/capa.png)](https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/en/)
+[![jarvis-painel](https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/)](https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/en/)
 
 **🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
 
