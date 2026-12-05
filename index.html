@@ -1,154 +1,35 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS — painel — ARCKHÉ AI</title>
-<meta name="description" content="Painel do seu Jarvis: mostra seus robôs, timers e filas num lugar e fala com você em português. Só lê; nada é executado.">
-<style>
-:root{
-  --bg:#040a17; --bg2:#081430; --painel:rgba(10,28,58,.62); --linha:rgba(95,227,255,.22);
-  --ciano:#5fe3ff; --ciano2:#2bb8e6; --gelo:#e8f7ff; --mut:#8fb2c9; --alerta:#ffb020; --ok:#5fe3ff;
-  --mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at 50% 40%,#0b2148 0%,var(--bg) 62%) fixed,var(--bg);color:var(--gelo);
-  font:15px/1.45 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(95,227,255,.035) 0 1px,transparent 1px 3px);z-index:0}
-.app{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;max-width:1600px;margin:0 auto;padding:14px 18px 16px;gap:14px}
-/* topo */
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--linha);padding-bottom:10px}
-.marca{font:700 13px var(--mono);letter-spacing:.32em;color:var(--ciano)}
-.relogio{margin-left:auto;font:600 22px var(--mono);letter-spacing:.06em;color:var(--gelo)}
-.data{font:12px var(--mono);color:var(--mut);letter-spacing:.12em;text-transform:uppercase}
-.selo{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--linha);color:var(--ciano);
-  background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer}
-.selo.desl{color:var(--mut)}
-.selo:focus-visible,button:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}
-/* meio */
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:0}
-.painel{background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:14px 14px 10px;display:flex;flex-direction:column;
-  min-height:0;max-height:calc(100vh - 230px);transition:opacity .5s;position:relative}
-.painel::after{content:"";position:absolute;top:-1px;left:16px;width:56px;height:2px;background:var(--ciano);box-shadow:0 0 12px var(--ciano)}
-.painel h2{margin:0 0 4px;font:700 12px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ciano)}
-.painel .sub{margin:0 0 10px;font-size:12px;color:var(--mut)}
-.lista{list-style:none;margin:0;padding:0 4px 0 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ciano2) transparent}
-.lista li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:8px 2px;border-bottom:1px solid rgba(95,227,255,.09)}
-.ponto{width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.ponto.falhou{background:var(--alerta);box-shadow:0 0 10px var(--alerta);animation:pisca 1.2s infinite}
-.ponto.rodando{background:#fff;box-shadow:0 0 10px #fff;animation:pisca .8s infinite}
-.ponto.aguardando{background:transparent;border:1px solid var(--mut);box-shadow:none}
-@keyframes pisca{50%{opacity:.35}}
-.nome{font:600 13px var(--mono);color:var(--gelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acao{grid-column:2/4;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rot{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
-.rot.falhou{color:var(--alerta)}
-.exemplo{font:600 12px var(--mono);color:var(--alerta);border:1px solid var(--alerta);border-radius:4px;padding:0 4px;margin-left:6px}
-.esp li{grid-template-columns:minmax(0,1fr);gap:6px}
-.esp .titulo{font-size:13px;color:var(--gelo);overflow-wrap:anywhere}
-.esp .titulo.falha{color:var(--alerta)}
-.esp .botoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.esp button{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--ciano);
-  border:1px solid var(--linha);border-radius:8px;padding:5px 10px;cursor:pointer;min-height:30px}
-.esp button:hover{border-color:var(--ciano);background:rgba(95,227,255,.08)}
-.esp li.marcado{opacity:.5}
-.esp .marca-tela{font:11px var(--mono);color:var(--mut)}
-.aviso{font-size:14px;color:var(--mut);border-top:1px solid var(--linha);margin:8px 0 0;padding-top:8px}
-/* núcleo */
-.nucleo{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px}
-#cv{width:100%;max-width:520px;aspect-ratio:1/1;display:block}
-.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
-.centro .nomeia{font:800 clamp(20px,2.5vw,34px) var(--mono);letter-spacing:.34em;margin-right:-.34em;color:var(--gelo);text-shadow:0 0 18px var(--ciano)}
-.centro .status{margin-top:8px;font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ciano);max-width:48%}
-.contas{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:6px;font:12px var(--mono);color:var(--mut)}
-.contas b{color:var(--gelo);font-size:15px}
-.contas .al b{color:var(--alerta)}
-/* barra de comando */
-footer{display:grid;gap:10px}
-.resposta{min-height:3em;font:15px/1.5 var(--mono);color:var(--gelo);border-left:2px solid var(--ciano);padding:4px 0 4px 12px;overflow-wrap:anywhere}
-.resposta .cursor{display:inline-block;width:.55em;height:1.05em;background:var(--ciano);vertical-align:-2px;animation:pisca 1s infinite}
-.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--linha);border-radius:12px;padding:8px;background:rgba(6,18,40,.7)}
-.barra .pr{font:700 12px var(--mono);color:var(--ciano);padding:0 6px;letter-spacing:.2em}
-.barra button{flex:1 1 140px;font:600 13px var(--sans);color:var(--gelo);background:rgba(95,227,255,.07);border:1px solid var(--linha);
-  border-radius:10px;padding:11px 12px;cursor:pointer;min-height:44px}
-.barra button:hover,.barra button.on{border-color:var(--ciano);background:rgba(95,227,255,.16);box-shadow:0 0 14px rgba(95,227,255,.25) inset}
-.barra kbd{font:11px var(--mono);color:var(--mut);margin-left:6px}
-/* foco */
-body.foco .painel{opacity:.15}
-body.foco .painel:hover{opacity:.9}
-/* partida */
-#partida{position:fixed;inset:0;z-index:10;background:rgba(4,10,23,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14vh;transition:opacity .6s;pointer-events:none}
-body.partindo .painel,body.partindo footer,body.partindo .contas,body.partindo header{opacity:0}
-header,footer,.contas{transition:opacity .8s}
-#partida.fim{opacity:0;pointer-events:none}
-#partida pre{font:16px/1.9 var(--mono);text-shadow:0 0 12px #000;color:var(--ciano);margin:0;padding:0 20px;white-space:pre-wrap;max-width:100%}
-@media (max-width:980px){
-  main{grid-template-columns:minmax(0,1fr)}
-  .nucleo{order:-1;min-height:0}
-  #cv{max-width:340px}
-  .painel{max-height:none}
-  .lista{max-height:52vh}
-  .relogio{font-size:18px}
-  .app{padding:12px 16px 14px}
-  footer{position:sticky;bottom:0;z-index:5;margin:0 -16px -14px;padding:10px 16px 12px;background:var(--bg);box-shadow:0 -18px 18px var(--bg)}
-  .resposta{min-height:0;max-height:6.2em;overflow-y:auto;font-size:14px}
-  .barra button{flex:1 1 40%;padding:9px 8px;font-size:13px}
-}
-@media (prefers-reduced-motion:reduce){.ponto.falhou,.ponto.rodando,.resposta .cursor{animation:none}}
-</style>
-</head>
-<body class="partindo">
-<div id="partida" aria-hidden="true"><pre id="partidaTxt"></pre></div>
-<div class="app">
-  <header>
-    <span class="marca" id="marca">JARVIS · PAINEL</span>
-    <span class="data" id="data"></span>
-    <span class="relogio" id="relogio">--:--</span>
-    <button class="selo" id="voz" type="button" aria-pressed="true">Voz: ligada</button>
-  </header>
-
-  <main>
-    <section class="painel" id="pSistemas" aria-labelledby="hSis">
-      <h2 id="hSis">Sistemas</h2>
-      <p class="sub" id="subSis">lendo…</p>
-      <ul class="lista" id="listaSis"></ul>
-    </section>
-
-    <section class="nucleo" aria-label="Núcleo do Jarvis">
-      <canvas id="cv" width="520" height="520" aria-hidden="true"></canvas>
-      <div class="centro">
-        <div class="nomeia" id="nomeIA">JARVIS</div>
-        <div class="status" id="status">inicializando</div>
-      </div>
-      <div class="contas" id="contas"></div>
-    </section>
-
-    <section class="painel" id="pEsp" aria-labelledby="hEsp">
-      <h2 id="hEsp">Esperando você</h2>
-      <p class="sub" id="subEsp">lendo…</p>
-      <ul class="lista esp" id="listaEsp"></ul>
-      <p class="aviso">Aprovar e Depois só marcam nesta tela (ficam guardados neste navegador). Nada é executado.</p>
-    </section>
-  </main>
-
-  <footer>
-    <div class="resposta" id="resposta" aria-live="polite"></div>
-    <div class="barra" role="toolbar" aria-label="Atalhos">
-      <span class="pr">&gt;_</span>
-      <button type="button" data-cmd="bomdia">Bom dia<kbd>1</kbd></button>
-      <button type="button" data-cmd="status">Status<kbd>2</kbd></button>
-      <button type="button" data-cmd="espera">O que espera<kbd>3</kbd></button>
-      <button type="button" data-cmd="foco" id="bFoco" aria-pressed="false">Modo foco<kbd>4</kbd></button>
-    </div>
-  </footer>
-</div>
-
-<script>
-(() => {
+<!doctype html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>JARVIS — painel — ARCKHÉ AI</title> <meta name="description" content="Painel do seu Jarvis: mostra seus robôs, timers e filas num lugar e fala com você em português. Só lê; nada é executado."> <style>:root{--bg:#040a17;--bg2:#081430;--painel:rgba(10,28,58,.62);--linha:rgba(95,227,255,.22);--ciano:#5fe3ff;--ciano2:#2bb8e6;--gelo:#e8f7ff;--mut:#8fb2c9;--alerta:#ffb020;--ok:#5fe3ff;--mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif}*{box-sizing:border-box}body,html{margin:0;height:100%}body{background:radial-gradient(ellipse at 50% 40%,#0b2148 0,var(--bg) 62%) fixed,var(--bg);color:var(--gelo);font:15px/1.45 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(95,227,255,.035) 0 1px,transparent 1px 3px);z-index:0}.app{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;max-width:1600px;margin:0 auto;padding:14px 18px 16px;gap:14px}header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--linha);padding-bottom:10px}.marca{font:700 13px var(--mono);letter-spacing:.32em;color:var(--ciano)}.relogio{margin-left:auto;font:600 22px var(--mono);letter-spacing:.06em;color:var(--gelo)}.data{font:12px var(--mono);color:var(--mut);letter-spacing:.12em;text-transform:uppercase}.selo{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--linha);color:var(--ciano);background:0 0;border-radius:999px;padding:6px 12px;cursor:pointer}.selo.desl{color:var(--mut)}.selo:focus-visible,button:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:0}.painel{background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:14px 14px 10px;display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 230px);transition:opacity .5s;position:relative}.painel::after{content:"";position:absolute;top:-1px;left:16px;width:56px;height:2px;background:var(--ciano);box-shadow:0 0 12px var(--ciano)}.painel h2{margin:0 0 4px;font:700 12px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ciano)}.painel .sub{margin:0 0 10px;font-size:12px;color:var(--mut)}.lista{list-style:none;margin:0;padding:0 4px 0 0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ciano2) transparent}.lista li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:8px 2px;border-bottom:1px solid rgba(95,227,255,.09)}.ponto{width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--ok);box-shadow:0 0 8px var(--ok)}.ponto.falhou{background:var(--alerta);box-shadow:0 0 10px var(--alerta);animation:pisca 1.2s infinite}.ponto.rodando{background:#fff;box-shadow:0 0 10px #fff;animation:pisca .8s infinite}.ponto.aguardando{background:0 0;border:1px solid var(--mut);box-shadow:none}@keyframes pisca{50%{opacity:.35}}.nome{font:600 13px var(--mono);color:var(--gelo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acao{grid-column:2/4;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rot{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap}.rot.falhou{color:var(--alerta)}.exemplo{font:600 12px var(--mono);color:var(--alerta);border:1px solid var(--alerta);border-radius:4px;padding:0 4px;margin-left:6px}.esp li{grid-template-columns:minmax(0,1fr);gap:6px}.esp .titulo{font-size:13px;color:var(--gelo);overflow-wrap:anywhere}.esp .titulo.falha{color:var(--alerta)}.esp .botoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.esp button{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:0 0;color:var(--ciano);border:1px solid var(--linha);border-radius:8px;padding:5px 10px;cursor:pointer;min-height:30px}.esp button:hover{border-color:var(--ciano);background:rgba(95,227,255,.08)}.esp li.marcado{opacity:.5}.esp .marca-tela{font:11px var(--mono);color:var(--mut)}.aviso{font-size:14px;color:var(--mut);border-top:1px solid var(--linha);margin:8px 0 0;padding-top:8px}.nucleo{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px}#cv{width:100%;max-width:520px;aspect-ratio:1/1;display:block}.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}.centro .nomeia{font:800 clamp(20px,2.5vw,34px) var(--mono);letter-spacing:.34em;margin-right:-.34em;color:var(--gelo);text-shadow:0 0 18px var(--ciano)}.centro .status{margin-top:8px;font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ciano);max-width:48%}.contas{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:6px;font:12px var(--mono);color:var(--mut)}.contas b{color:var(--gelo);font-size:15px}.contas .al b{color:var(--alerta)}footer{display:grid;gap:10px}.resposta{min-height:3em;font:15px/1.5 var(--mono);color:var(--gelo);border-left:2px solid var(--ciano);padding:4px 0 4px 12px;overflow-wrap:anywhere}.resposta .cursor{display:inline-block;width:.55em;height:1.05em;background:var(--ciano);vertical-align:-2px;animation:pisca 1s infinite}.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--linha);border-radius:12px;padding:8px;background:rgba(6,18,40,.7)}.barra .pr{font:700 12px var(--mono);color:var(--ciano);padding:0 6px;letter-spacing:.2em}.barra button{flex:1 1 140px;font:600 13px var(--sans);color:var(--gelo);background:rgba(95,227,255,.07);border:1px solid var(--linha);border-radius:10px;padding:11px 12px;cursor:pointer;min-height:44px}.barra button.on,.barra button:hover{border-color:var(--ciano);background:rgba(95,227,255,.16);box-shadow:0 0 14px rgba(95,227,255,.25) inset}.barra kbd{font:11px var(--mono);color:var(--mut);margin-left:6px}body.foco .painel{opacity:.15}body.foco .painel:hover{opacity:.9}#partida{position:fixed;inset:0;z-index:10;background:rgba(4,10,23,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14vh;transition:opacity .6s;pointer-events:none}body.partindo .contas,body.partindo .painel,body.partindo footer,body.partindo header{opacity:0}.contas,footer,header{transition:opacity .8s}#partida.fim{opacity:0;pointer-events:none}#partida pre{font:16px/1.9 var(--mono);text-shadow:0 0 12px #000;color:var(--ciano);margin:0;padding:0 20px;white-space:pre-wrap;max-width:100%}@media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}.nucleo{order:-1;min-height:0}#cv{max-width:340px}.painel{max-height:none}.lista{max-height:52vh}.relogio{font-size:18px}.app{padding:12px 16px 14px}footer{position:sticky;bottom:0;z-index:5;margin:0 -16px -14px;padding:10px 16px 12px;background:var(--bg);box-shadow:0 -18px 18px var(--bg)}.resposta{min-height:0;max-height:6.2em;overflow-y:auto;font-size:14px}.barra button{flex:1 1 40%;padding:9px 8px;font-size:13px}}@media (prefers-reduced-motion:reduce){.ponto.falhou,.ponto.rodando,.resposta .cursor{animation:none}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body class="partindo"> <div id="partida" aria-hidden="true"><pre id="partidaTxt"></pre></div> <div class="app"> <header> <span class="marca" id="marca">JARVIS · PAINEL</span> <span class="data" id="data"></span> <span class="relogio" id="relogio">--:--</span> <button class="selo" id="voz" type="button" aria-pressed="true">Voz: ligada</button> </header> <main> <section class="painel" id="pSistemas" aria-labelledby="hSis"> <h2 id="hSis">Sistemas</h2> <p class="sub" id="subSis">lendo…</p> <ul class="lista" id="listaSis"></ul> </section> <section class="nucleo" aria-label="Núcleo do Jarvis"> <canvas id="cv" width="520" height="520" aria-hidden="true"></canvas> <div class="centro"> <div class="nomeia" id="nomeIA">JARVIS</div> <div class="status" id="status">inicializando</div> </div> <div class="contas" id="contas"></div> </section> <section class="painel" id="pEsp" aria-labelledby="hEsp"> <h2 id="hEsp">Esperando você</h2> <p class="sub" id="subEsp">lendo…</p> <ul class="lista esp" id="listaEsp"></ul> <p class="aviso">Aprovar e Depois só marcam nesta tela (ficam guardados neste navegador). Nada é executado.</p> </section> </main> <footer> <div class="resposta" id="resposta" aria-live="polite"></div> <div class="barra" role="toolbar" aria-label="Atalhos"> <span class="pr">&gt;_</span> <button type="button" data-cmd="bomdia">Bom dia<kbd>1</kbd></button> <button type="button" data-cmd="status">Status<kbd>2</kbd></button> <button type="button" data-cmd="espera">O que espera<kbd>3</kbd></button> <button type="button" data-cmd="foco" id="bFoco" aria-pressed="false">Modo foco<kbd>4</kbd></button> </div> </footer> </div> <script> (() => {
 "use strict";
 const $ = id => document.getElementById(id);
 const CHAVE = "jarvis-painel:marcas";
@@ -187,7 +68,7 @@ async function carregar() {
 
 /* ---------- tempo ---------- */
 function haQuanto(iso) {
-  if (!iso) return "ainda nêo rodou";
+  if (!iso) return "ainda não rodou";
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
   if (s < 0) return "agora";
   if (s < 90) return "há 1 min";
@@ -281,7 +162,7 @@ const CMDS = {
   status: () => {
     const r = estado.resumo || {};
     falar(`Status: ${r.sistemas ?? 0} sistemas. ${r.ok ?? 0} ok, ${r.falhou ?? 0} com falha, ${r.rodando ?? 0} rodando agora e ${r.aguardando ?? 0} aguardando. `
-      + (r.exemplos ? (r.exemplos === 1 ? "1 item é exemplo. " : `${r.exemplos} itens sêo exemplo. `) : "") + `Atualizado ${haQuanto(estado.gerado_em)}.`, "status");
+      + (r.exemplos ? (r.exemplos === 1 ? "1 item é exemplo. " : `${r.exemplos} itens são exemplo. `) : "") + `Atualizado ${haQuanto(estado.gerado_em)}.`, "status");
   },
   espera: () => {
     const ab = (estado.esperando || []).filter(x => !marcas[x.id]);
@@ -399,9 +280,45 @@ async function partida() {
   setInterval(carregar, 60000);
 }
 partida();
-})();
-</script>
-
-<footer style="text-align:center;padding:2rem;color:#6b6880;font-size:.85rem">ARCKHÉ AI &middot; <a href="https://github.com/linnoff88-dev/arckhe-jarvis-painel" style="color:#697B93">arckhe-jarvis-painel</a></footer>
-</body></html>
-</html>
+})(); </script> <footer style="text-align:center;padding:2rem;color:#6b6880;font-size:.85rem">Arckhé &middot; <a href="https://github.com/linnoff88-dev/arckhe-jarvis-painel" style="color:#697b93">arckhe-jarvis-painel</a></footer> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body></html> 
