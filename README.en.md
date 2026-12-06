@@ -13,7 +13,7 @@ jarvis-painel is a science fiction style dashboard that brings together everythi
 ## 📖 User guide
 
 Complete guide (landing page + step by step): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/en/**
-Live demo (example mode, without your data): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/arckhe-/**
+Live demo (example mode, without your data): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/**
 
 ## What appears on screen
 

@@ -17,7 +17,7 @@ en tu máquina, sin clave ni servicio pago, y solo lee: los botones no ejecutan 
 ## 📖 Guía de uso
 
 Guía completa (landing + paso a paso): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/es/**
-Demostración en línea (modo ejemplo, sin tus datos): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/arckhe-/**
+Demostración en línea (modo ejemplo, sin tus datos): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/**
 
 ## Lo que aparece en la pantalla
 

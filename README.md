@@ -120,4 +120,4 @@ filas, modo anônimo e o `bom_dia.py` sem Ollama.
 
 ## Licença
 
-MIT. Conteúdo aberto do [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-jarvis-painel).
+MIT. Conteúdo aberto do [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-jarvis-painel/).
