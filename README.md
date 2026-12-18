@@ -17,7 +17,7 @@ na sua máquina, sem chave e sem serviço pago, e ele só lê: nada é executado
 ## 📖 Guia de uso
 
 Guia completo (landing + passo a passo): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/**
-Demonstração no ar (modo exemplo, sem os seus dados): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/**
+Demonstração no ar (modo exemplo, sem os seus dados): **https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/**
 
 ## O que aparece na tela
 
@@ -120,4 +120,4 @@ filas, modo anônimo e o `bom_dia.py` sem Ollama.
 
 ## Licença
 
-MIT. Conteúdo aberto do [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-jarvis-painel/).
+MIT. Conteúdo aberto do [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-jarvis-painel/guia/).
